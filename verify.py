@@ -226,9 +226,334 @@ def upper(rand):
           charges,'individual charges')
 
 
+
+def run_inside(game, extra):
+    """Offer extra choices until interrupted, then reissue the pending request."""
+    active = True
+    a = None
+    while True:
+        try:
+            q = game.send(a)
+        except StopIteration as end:
+            return (end.value, not active)
+        if active:
+            a = yield q + extra
+            if a not in extra:
+                continue
+            active = False
+        a = yield q
+
+
+def cells(start, width, mesh, budget):
+    """Widths and costs in units of the finest mesh."""
+    left = list(budget)
+    x = start
+    while x < start + width:
+        i = next(i for i,b in enumerate(left) if b)
+        v = mesh[i]
+        check(x % v == 0 and x+v <= start+width)
+        option = (i,x,v)
+        if sum(left[i+1:]) >= v:
+            seed = [0]*(i+1)+left[i+1:]
+            cost,interrupted = yield from run_inside(cells(x,v,mesh,seed),(option,))
+            if interrupted:
+                left = [b-w for b,w in zip(left,cost)]
+            else:
+                yield (option,)
+                left[i] -= v
+        else:
+            yield (option,)
+            left[i] -= v
+        check(min(left) >= 0)
+        x += v
+    return [b-w for b,w in zip(budget,left)]
+
+
+def packet(start,width,mesh,i=0):
+    """Two meshes per player pair. Output a common vector of time charges."""
+    t = [0]*len(mesh)
+    if i == len(mesh):
+        return t
+    a,b = mesh[i]
+    check(width%a == 0 and a%b == 0)
+    for x in range(start,start+width,a):
+        A = (2*i,x,a)
+        logs = []
+        for y in range(x,x+a,b):
+            B = (2*i+1,y,b)
+            tail = packet(y,b,mesh,i+1)
+            charge,interrupted = yield from run_inside(tail,(A,B))
+            logs.append((B,charge,interrupted))
+        done = [B for B,charge,cut in logs if not cut]
+        buy = 2*len(done) >= len(logs)
+        if buy:
+            for B in done:
+                yield (A,B)
+        for B,charge,cut in logs:
+            if buy and not cut:
+                t[i] += b
+            else:
+                t = [s+v for s,v in zip(t,charge)]
+    check(sum(t)<=width)
+    return t
+
+
+def frontier(clauses, sides=None):
+    """Enumerate inclusion-minimal covers without using the proposed strategy."""
+    options = {frozenset()}
+    for q in clauses:
+        if sides is not None:
+            q = [s for s in q if s[0]%2==sides[s[0]//2]]
+        new = {u.union([w]) for u in options for w in q}
+        options = {u for u in new if not any(v<u for v in new)}
+    return options
+
+
+def counts_by_side(paid,n,pair=False):
+    r=[0]*n
+    for i,x,v in paid:
+        r[i//2 if pair else i] += v
+    return tuple(r)
+
+
+def pareto(set_of_vectors):
+    return {v for v in set_of_vectors if not any(
+            w!=v and all(x<=y for x,y in zip(w,v)) for w in set_of_vectors)}
+
+
+def common_charges(clauses,n,width,assigned):
+    # Work in twice the time units. A vector must work for every orientation.
+    possible={(0,)*n}
+    for sides in product((0,1),repeat=n):
+        fits=pareto({counts_by_side(u,n,True) for u in frontier(clauses,sides)})
+        if assigned is not None:
+            check(any(all(cost<=2*a for cost,a in zip(w,assigned)) for w in fits))
+        else:
+            possible=pareto({tuple(map(max,p,q)) for p in possible for q in fits})
+            check(any(sum(p)<=2*width for p in possible))
+
+
+def visit(factory,assess):
+    """Exhaust all answer orders, permitting an already paid slot as a reply."""
+    stack=[()]
+    total=ends=0
+    while stack:
+        replies=stack.pop()
+        machine=factory()
+        queries=[]
+        a=None
+        for a_new in replies:
+            q=machine.send(a)
+            check(a_new in q)
+            queries.append(q)
+            a=a_new
+        try:
+            q=machine.send(a)
+        except StopIteration as end:
+            assess(queries,set(replies),end.value)
+            ends+=1
+        else:
+            # All intervals in a query share a point.
+            check(max(x for _,x,v in q)<min(x+v for _,x,v in q))
+            assess(queries+[q],set(replies),None)
+            stack.extend(replies+(s,) for s in q)
+        total+=1
+    return total,ends
+
+
+def exercise_cells():
+    totals=ends=cases=0
+    for mesh in ((2,1),(4,2,1)):
+        width=4
+        for budget in product(*(range(0,2*width+1,v) for v in mesh)):
+            if sum(budget)<width:
+                continue
+            def assess(clauses,paid,cost):
+                vecs=[counts_by_side(u,len(mesh)) for u in frontier(clauses)]
+                lim=budget if cost is None else cost
+                check(any(sum(w)<=width and all(a<=b for a,b in zip(w,lim)) for w in vecs))
+                if cost is not None:
+                    check(sum(cost)<=width and all(a<=b for a,b in zip(cost,budget)))
+                    z=counts_by_side(paid,len(mesh))
+                    check(sum(b*c for b,c in zip(budget,z))>=width*(sum(budget)-width))
+            tt,ee=visit(lambda:cells(0,width,mesh,budget),assess)
+            cases+=1
+            totals+=tt
+            ends+=ee
+    print('Cell lemma:',cases,'budgets,',totals,'prefixes of runs,',ends,'completed runs')
+
+
+def exercise_packet():
+    totals=ends=0
+    tests=[(4,((4,1),)),(4,((4,2),(2,1))),(4,((4,1),(1,1))),
+           (2,((2,1),(1,1),(1,1))),(2,((2,2),(2,1),(1,1)))]
+    for width,mesh in tests:
+        def assess(clauses,paid,t):
+            common_charges(clauses,len(mesh),width,t)
+            if t is not None:
+                check(sum(t)<=width)
+                check(all(2*x>=width for x in counts_by_side(paid,len(mesh),True)))
+        tt,ee=visit(lambda:packet(0,width,mesh),assess)
+        totals+=tt
+        ends+=ee
+    print('Nested partitions:',totals,'prefixes of runs,',ends,
+          'completed runs, all orientations checked')
+
+def exercise_prices(rand):
+    """Generate covered requests and check lifetime prices using exact fractions."""
+    attempts=changes=tickets=0
+    for _ in range(32):
+        lengths=list(range(4,12))
+        sizes={n:n.bit_length() for n in lengths}
+        final={n:rand.randrange(3) for n in lengths}
+        a={n:2*sizes[n] for n in lengths}
+        D=16*sum(sizes[n]*F(1,2**final[n]) for n in lengths)
+        p={(n,r):F(1,2**(4*sizes[n])) for n in lengths for r in range(n)}
+        b0=sum(p.values())
+        retired=Z=F(0)
+        q=defaultdict(F)
+        charges=defaultdict(F)
+        # One oracle certifies the requests. Each auxiliary input has at most
+        # 2^k programs of length k. The words at early positions in lexicographic
+        # order are their outputs in this model.
+        for turn in range(135):
+            if turn<60 and turn%2==0:
+                for n in rand.sample(lengths,3):
+                    if a[n]>final[n]:
+                        a[n]-=1
+                        for r in range(n):
+                            retired+=p[n,r]
+                            p[n,r]/=4
+                        changes+=1
+            v=rand.randrange(2**max(lengths))
+            candidates=[]
+            witnesses=[]
+            for n in lengths:
+                z=v>>(max(lengths)-n)
+                choices=[r for r in range(a[n],n) if q[n,r,z]<1]
+                if not choices:
+                    continue
+                r=rand.choice(choices)
+                k=r-a[n]
+                candidates.append((n,r,z,k))
+                if z < 2**(k+1)-1:
+                    witnesses.append((n,r,z,k))
+            if not witnesses:
+                continue
+            w=rand.choice(witnesses)
+            req=[e for e in candidates if e==w or rand.randrange(3)==0]
+            t=min((1-q[n,r,z])*p[n,r]/2**k for n,r,z,k in req)
+            check(t>0)
+            Z+=t
+            charges[w]+=t
+            delta=F(0)
+            for n,r,z,k in req:
+                inc=t*2**k/p[n,r]
+                q[n,r,z]+=inc
+                dp=t*sizes[n]/(D*2**a[n])
+                check(0<dp/p[n,r]==sizes[n]*inc/(D*2**r)<=1)
+                check(0<q[n,r,z]<=1)
+                p[n,r]+=dp
+                delta+=dp
+                check(charges[n,r,z,k]*2**k<=p[n,r]*q[n,r,z])
+                tickets+=1
+            check(any(q[n,r,z]==1 for n,r,z,k in req))
+            B=retired+sum(p.values())
+            check(delta<=t/16 and Z<=2*B and B<=b0+B/4+Z/16 and 5*B<=8*b0)
+            attempts+=1
+        for n,r in p:
+            check(sum(q[n,r,z] for z in range(2**n))<=8*D*2**r)
+    print('Pricing:',attempts,'requests,',changes,'discounts,',tickets,'credit updates')
+
+
+def exercise_addresses(rand):
+    """Model unequal program sizes, resets, prefix addresses and deletion choices."""
+    events=steps=0
+    for _ in range(120):
+        # The address precision can change between (disjoint) time steps.
+        seen=defaultdict(set)
+        for step in range(4):
+            depths=[rand.choice((3,4)),5,rand.choice((6,7)),8]
+            table={}
+            for t in range(step*64,(step+1)*64):
+                bits=format(t,'08b')
+                address='10'
+                chain=[]
+                for i,p in enumerate(depths):
+                    name=(i,p,bits[:p])
+                    address+=bits[:p].ljust(8,'0')
+                    words_here=tuple(address+'0'*j for j in range(1,5))
+                    if name in table:
+                        check(table[name]==words_here)
+                    else:
+                        check(words_here[0] not in seen[i])
+                        seen[i].add(words_here[0])
+                        table[name]=words_here
+                    chain.extend(words_here)
+                    address+='0000'
+                check(all(chain[-1].startswith(w) for w in chain))
+                events+=1
+            # Assign every selected slot even at full capacity.
+            for i in range(4):
+                names=[s for s in table if s[0]==i]
+                k=rand.randrange(3)
+                rand.shuffle(names)
+                capacity=[2**k]*4
+                for s in names[:2*2**k]:
+                    alive=list(range(4))
+                    rand.shuffle(alive)
+                    offered=[alive[:]]
+                    for _ in range(rand.randrange(3)):
+                        alive.pop()
+                        offered.append(alive[:])
+                    choices=[j for j in alive if capacity[j]]
+                    check(choices)
+                    j=choices[0]
+                    capacity[j]-=1
+                    check(all(j in r for r in offered))
+                    steps+=1
+    print('Addresses:',events,'common time points,',steps,'slot assignments')
+
+def exercise_pairs():
+    """All possible score splits for four small program lengths."""
+    starts=(1,2,3,4)
+    nodes=games=0
+    def play(queue,reserve,scores,retired,round_no):
+        nonlocal nodes,games
+        nodes+=1
+        if not queue:
+            if len(reserve)==1:
+                check(scores[reserve[0]]>=F(1))
+                games+=1
+            else:
+                check(sum(scores[i] for i in reserve)>=len(reserve)*F(round_no,2))
+                play(tuple(sorted(reserve)),(),scores,retired,round_no+1)
+            return
+        k,l,*rest=queue
+        check(k not in retired and l not in retired)
+        # x early words are marked. Each unmarked one has all its
+        # 2^(l-k) late extensions marked. Extra late marks are allowed.
+        for x in range(2**k+1):
+            for y in range((2**k-x)*2**(l-k),2**l+1):
+                t=scores.copy()
+                t[k]+=F(x,2**k)
+                t[l]+=F(y,2**l)
+                check(t[k]+t[l]>=scores[k]+scores[l]+1)
+                winner=k if t[k]>=t[l] else l
+                loser=k+l-winner
+                play(tuple(rest),reserve+(winner,),t,retired|{loser},round_no)
+    play(starts,(),{i:F(0) for i in starts},set(),1)
+    print('Two lengths:',nodes,'states,',games,'complete four-player score histories')
+
 if __name__=='__main__':
     rng=Random(137)
     unequal_games()
     counts()
     upper(rng)
     stopped(rng)
+
+    exercise_cells()
+    exercise_packet()
+    exercise_prices(rng)
+    exercise_addresses(rng)
+    exercise_pairs()

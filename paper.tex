@@ -33,11 +33,11 @@
 {\fontsize{19bp}{23bp}\selectfont\bfseries The cost of preserving initial segment complexity\par}
 \vspace{5pt}{\large Zirun Nie\par}
 Qiuzhen College, Tsinghua University\par
-14 December 2026 \quad Version 1.0
+14 December 2026 \quad Version 2.0
 \end{center}
 
 \noindent\textbf{Abstract.}
-Given a real $X$ and an infinite computable binary tree $T$, we ask for a path through $T$ that preserves the information in every prefix of $X$. We determine the exact cost of preservation for continuous a priori complexity. An upper semicomputable allowance $g(n)$ works for all trees and all reals, up to an additive constant, precisely when $\sum_n 2^{-g(n)}$ converges. Thus the least such allowance is the prefix-free complexity of the length. In the divergent case every oracle of PA degree exceeds the allowance by unbounded amounts on every weakly $2$-generic real. The proof uses a finite allocation problem on a binary tree. One branch of the construction makes an early assignment expensive. The other forces two separate payments where a measure chosen in hindsight can use the same mass twice. We also construct a computable tree all of whose paths correctly predict infinitely many prefixes of every weakly $2$-generic real at lengths where the plain complexity conditional on the length is at least $\log_2 n-O(1)$. These results answer two questions of Patrick Lutz. For computable lower bounds on complexity we prove the propagation conjecture of Simpson and Stephan by allowing mass to stop at finite strings.
+Given a real $X$, how much can we preserve of the complexity of every prefix of $X$ by choosing a path through a prescribed infinite computable tree? For continuous a priori complexity an upper semicomputable loss allowance $g$ works, up to an additive constant, exactly when $\sum_n2^{-g(n)}$ converges. The same criterion holds for prefix-free complexity conditional on the length $n$. For plain complexity with the same auxiliary input the price is higher. An allowance $\log n+c\log\log n$ works exactly for $c>2$, compared with $c>1$ in the other two cases. For plain complexity there is no least allowance, even up to a constant. Two computable allowances can each work while their pointwise minimum fails. The proofs use prices for competing descriptions and elimination tournaments between program lengths. The failures we establish occur on every weakly $2$-generic real against every oracle of PA degree. These results answer two questions of Patrick Lutz. We also prove the propagation conjecture of Simpson and Stephan for strong $f$-randomness by letting mass stop at finite observations.
 
 \section{Choosing a path}
 
@@ -88,6 +88,41 @@ In particular $C^Y(X_n\mid n)=O(1)$ at these lengths, uniformly in $Y$. The unbo
 
 Taking the product of the two classes gives one tree witnessing both failures. We will also obtain a single low real on which both conclusions hold, simultaneously for all divergent allowances. In each case the saving takes place at lengths that may depend on the path. This dependence reconciles the conclusions with the infimum argument at the start of the paper.
 
+Giving the length to the program leads to two different answers, depending on how the program ends. Write $C(z\mid n)$ for plain conditional complexity and $K(z\mid n)$ for prefix-free conditional complexity. In the latter case the halting programs form a prefix-free set for each fixed auxiliary input $n$. For $F=C$ or $K$, call an allowance $g$ \emph{admissible for $F$ given the length} if for every nonempty effectively closed $\PP$ and every $X$ there is a $Y\in\PP$ with
+\begin{equation}\label{eq:conditional}
+          F^Y(X_n\mid n)\ge F(X_n\mid n)-g(n)-O(1)
+          \qquad(n\ge1).
+\end{equation}
+Throughout, $\ell(n)=\lfloor\log n\rfloor+1$ is the length of the usual binary expansion.
+
+\begin{theorem}\label{t:prices}
+Let $g$ be an upper semicomputable allowance.
+\begin{enumerate}
+\item For $K$ given the length, $g$ is admissible exactly when $\sum_n 2^{-g(n)}$ converges.
+\item For $C$ given the length, $g$ is admissible if
+\begin{equation}\label{eq:weighted}
+                         \sum_n \ell(n)2^{-g(n)}<\infty .
+\end{equation}
+Conversely, set $G_h=\max_{2^h\le n<2^{h+1}}g(n)$. If $g$ is admissible, then
+\begin{equation}\label{eq:windows}
+          \sup_{a\ge 20}\ \sum_{h=a}^{\lfloor 2^a/128\rfloor}
+                       h\,2^{h-G_h}<\infty.
+\end{equation}
+\end{enumerate}
+The positive assertions hold with constants independent of $X$. In each negative assertion the loss exceeds $g$ by unbounded amounts for every weakly $2$-generic $X$ and every $Y$ of PA degree.
+\end{theorem}
+
+\begin{corollary}\label{c:logs}
+For rational $c\ge0$ take $g(n)=\log n+c\log\log n+O(1)$, rounded to an upper semicomputable nonnegative integer allowance. For prefix-free programs given the length the exact condition is $c>1$. For plain programs given the length it is $c>2$.
+\end{corollary}
+
+\begin{proof}
+On the band $2^h\le n<2^{h+1}$ the unweighted and weighted sums have orders $h^{-c}$ and $h^{1-c}$, respectively. When $c=2$, even the sum in \eqref{eq:windows} grows without bound, since $\sum_{h=a}^{\lfloor 2^a/128\rfloor}1/h$ tends to infinity. Smaller $c$ only increases the orders of the summands.
+\end{proof}
+
+For example $\log n+\tfrac32\log\log n$ suffices in the prefix-free case and fails in the plain case. One may round using $\ell(n)$ and $\ell(\ell(n))$ throughout. A plain program can use its own length as information. This gives an oracle a separate supply of descriptions at each program length. The extra logarithm in \eqref{eq:weighted} measures the cost of deciding which supply will be useful before future requests are known. The windows in \eqref{eq:windows} restrict how far apart the contributing bands may be. For nondecreasing $g$ we leave open whether \eqref{eq:weighted} is necessary.
+
+For arbitrary $g$, no summability criterion testing one length at a time can give both directions. In Section~\ref{s:sparse} we construct two computable allowances for plain complexity. One is demanding only at the even terms of a very sparse sequence of lengths, the other only at the odd terms. Each can be met, but their pointwise minimum fails. In particular, there is no plain analogue of the least allowance $K(n)$. The obstruction uses just two input lengths at a time. We present it before developing the estimates needed to distinguish the two logarithmic thresholds.
 
 \subsection{Computable lower bounds}
 
@@ -124,7 +159,6 @@ A lower semicomputable function has uniformly computable nondecreasing rational 
 
 We will use two elementary facts. First, finite unions of cylinders covering an effectively closed class can be recognized by search. Combine the proposed cover with the enumerated complement and wait for a finite cover of Cantor space. Second, nonnegative lower semicomputable weights $a(n)$ of finite sum satisfy $a(n)\le O(1)2^{-K(n)}$. To see this, request a description of $n$ of length $j+c$ each time $a(n)$ first exceeds $2^{-j}$, $j\ge0$. For bounded weights we can first scale by a fixed constant to have $a(n)\le 1$. The total Kraft weight is then bounded by $2^{1-c}\sum_n a(n)$. A sufficiently large fixed $c$ permits prefix-free coding by the Kraft--Chaitin theorem. No effective estimate of the tail is needed. Conversely the sum of $2^{-K(n)}$ is at most one. This proves the equivalence of the last two conditions in Theorem~\ref{t:cost}.
 
-
 \section{One allocation for every real}\label{s:upper}
 
 We use a sequence of weights $w_n$ on the levels of the tree. In the application $w_n=2^{-g(n)}$. The following proof gives a single lower semicomputable semimeasure before the real $X$ is chosen.
@@ -154,7 +188,6 @@ $w_n p^Y(X_n)>q(X_n)$ cover $\PP$. Compactness gives finitely many lengths. Decr
 \end{proof}
 
 Taking $p^Y=M^Y$, a fixed scaling of $q$ is dominated by $M$. Taking logarithms proves the positive assertion of Theorem~\ref{t:cost}. The charge to a single node used all earlier increases that passed through it, including ones charged elsewhere. The estimate still adds the budgets of different levels. We next show why this sum is necessary.
-
 
 \section{The price of meeting nested requirements}\label{s:finite}
 
@@ -229,7 +262,6 @@ For comparison, $bS$ always suffices in the finite game. For a fixed request, in
 
 Allocation games also occur in the separation of monotone complexity from a priori complexity \cite{gacs}. Here both budgets are divisible. The difficulty comes from the freedom of a measure to meet an earlier request by a different prefix after a later request arrives.
 
-
 \section{A single closed class for divergent weights}\label{s:lower}
 
 We now choose an oracle class without knowing the real $X$, the proposed error function, or the constant in the proposed bound. A code $Y$ for a probability $\mu_Y$ gives binary names of all the numbers $\mu_Y([u])$, in a fixed computable interleaving. For example one can use sums $\sum_{i\ge1}b_i2^{-i}$, including the all-ones name for $1$. The mass at the root must be one and every mass must equal the sum of its two child masses. These are effectively closed conditions. Each request adds a finite disjunction of weak inequalities, again effectively closed. The set of codes therefore remains effectively closed after imposing any c.e.\ list of requests.
@@ -288,7 +320,6 @@ In the other direction, subdivide $[0,1]$ in lexicographic order into nested int
 \]
 Together with \eqref{eq:strong} these two estimates give the claim, without identifying monotone complexity with a priori complexity.
 
-
 \section{A single prediction at each length}\label{s:conditional}
 
 The game for conditional complexity has a different budget. A short program can give a separate answer for each input length. We allow an oracle to select just one word at each length and defeat a list of almost as many programs as there are lengths in a block.
@@ -336,6 +367,337 @@ Interleave infinitely many visits to the construction of Theorem~\ref{t:conditio
 Finally, at stage $e$ ask whether there is a finite extension of the current word on which the $e$th oracle machine halts on input $e$ using only the specified bits. If so, take such an extension. Otherwise all further extensions force divergence. Append one more bit at every stage to ensure growth. The construction and the recorded jump decisions are computable from $\varnothing'$, proving lowness.
 \end{proof}
 
+\section{Prefix-free programs with the length supplied}\label{s:prefix}
+
+We prove part~1 of Theorem~\ref{t:prices}. Supplying the length frees a program from having to describe $n$. Nevertheless a single path that works at every length must still allow the full cost $K(n)$.
+
+\subsection{An upper bound from separate codebooks}
+
+For each $n$ put $p_n^Y(z)=2^{-K^Y(z\mid n)}$ for $|z|=n$. The sum at each length is at most one. Use the proof of Proposition~\ref{p:upper} with $p_n^Y$ in place of $p^Y$ at level $n$ and $w_n=2^{-g(n)}$. The construction still adds mass stopped at the word $v$ in \eqref{eq:admit}. The proof only sums the charges for the fixed oracle $Y_*$ level by level. No inequality between $p_n^{Y_*}$ and $p_{n+1}^{Y_*}$ is needed. We obtain a single $q$ of finite root mass with, for each $X$, a common $Y$ satisfying
+\[
+                        2^{-g(n)-K^Y(X_n\mid n)}\le q(X_n).
+\]
+Applying the coding argument of Section~1 separately at each $n$, with the same scaling constant and with auxiliary input $n$, gives $K(z\mid n)\le-\log q(z)+O(1)$. This proves the upper bound.
+
+\subsection{Buying one cell or all its descendants}
+
+For a converse we will even compare short \emph{prefix-free} oracle programs to ordinary \emph{plain} programs. The oracle has a fixed number of slots for words of each length. A short ordinary description puts a mark on one word. A request lists comparable words. A table of slots must contain at least one listed word, and we wait for at least one listed word to be marked. The table may use a different word from the marked one.
+
+\begin{lemma}\label{l:cells}
+Partition an interval of length $x$ into dyadic cells at successive mesh sizes $v_1>\cdots>v_m$, each dividing the preceding size and the first dividing $x$. All partitions start at the left endpoint. At level $i$ allow a table to buy cells at cost $v_i$ each, from a budget $b_i$ which is a nonnegative integer multiple of $v_i$. Put $S=\sum_i b_i$ and suppose $S\ge x$.
+
+There is a finite strategy asking for chains of cells. At every stage the requests so far can be met by purchases within the budgets of total cost at most $x$. If every request is answered by a mark on a cell of the chain, the total lengths $z_i$ of distinct marked cells satisfy
+\[
+                            \sum_i b_i z_i\ge x(S-x).
+\]
+\end{lemma}
+
+\begin{proof}
+Omit empty budgets. Process the interval from the left. At each step let $i$ be the first level with money left, let $v=v_i$, and take the next cell $I$ of width $v$. The remaining length is a multiple of $v$, since all earlier steps used multiples of this width. Denote the current budgets by $b'_l$ and put $T=\sum_{l>i}b'_l$.
+
+If $T<v$, ask for $I$ alone and buy it. Otherwise apply the lemma inductively inside $I$ at the later levels with budgets $b'_l$. Append $I$ to every request of this procedure until $I$ is marked. If this happens, finish the procedure without the extra option, repeating its pending request without $I$ if necessary. Buy the cells prescribed by the procedure. They meet even the requests to which $I$ had been added. If instead the procedure finishes with $I$ still unmarked, ask for $I$ alone and buy just $I$. Every preceding request in this cell offered $I$. The inductive purchases or the single purchase of $I$ witness feasibility also at intermediate times.
+
+In all cases the cost is at most $v$, and the contribution to the left side from cells in $I$, using even the remaining budgets as coefficients, is at least
+\[
+                        v b'_i+ v(T-v)=v\left(\sum_l b'_l-v\right).
+\]
+For $T<v$ this follows from the first term alone. For $T\ge v$ it follows by induction because the procedure on the later levels always finishes when all requests are answered. If a length $y$ has already been processed, then $\sum_l b'_l\ge S-y$. Since $y+v\le x$, the contribution is at least $v(S-x)$. The processed cells have disjoint interiors. Summing proves the estimate. All meshes are positive, and the recursion is finite.
+\end{proof}
+
+\subsection{From cells to descriptions}\label{s:cellcodes}
+
+Fix a word $u$, an integer $j\ge1$ and an arbitrarily large lower cutoff for the lengths. Search for finitely many larger lengths $n>|u|+1$ with current upper estimates $a_n$ of $g(n)$ for which
+\[
+ d_n=n-|u|-1,\qquad k_n=d_n-a_n-j\ge0,\qquad
+                   S=\sum_n 2^{-a_n-j}>4 .
+\]
+Freeze the estimates upon success. For divergent $\sum_n 2^{-g(n)}$ the search succeeds. Even at the limiting estimates the terms excluded by $k_n<0$ have sum bounded by $\sum_n 2^{-d_n}$ over these lengths. A finite successful choice is eventually visible.
+
+Apply Lemma~\ref{l:cells} on $[0,2)$ with $v_n=2^{-d_n}$ and $b_n=2^{k_n}v_n$. Index its level-$n$ cells in order by the binary suffixes of length $n-|u|$ appended to $u$. Nested cells give comparable words. A table has $2^{k_n}$ slots for words of length $n$. Impose every request as a condition on these slots and mark a cell for $z$ when $C(z\mid n)<d_n$ is witnessed. There are fewer than $2^{d_n}$ such words. Thus $z_n\le1$ in the notation of the lemma. If all requests received marks we would have
+\[
+                         S\ge\sum_n b_n z_n\ge 2(S-2)>S .
+\]
+A permanently unanswered request remains. For every table satisfying the conditions and every infinite extension $X$ of its longest word, some listed length $n$ satisfies
+\[
+          C(X_n\mid n)\ge d_n,\qquad
+          K^Y(X_n\mid n)\le k_n+O(1),
+\]
+where $Y$ codes the table. We specify the uniformity of the second bound next.
+
+Enumerate indices $i$ of procedures listing integer upper estimates, keeping the smallest estimate seen at each $n$. Use a separate column of a single oracle table for each index. Within a column perform the searches for $(u,j)$ in a computable order, always using lengths beyond the preceding finite choice. Start the next search as soon as the preceding lengths are chosen, without waiting for any marks. For an unsuccessful search all later choices in this column remain undefined. Interleave all columns and all started games. The slots may be stored at computably assigned addresses indexed by $i,n,k_n$ and the slot number. The clopen conditions enumerated on the table have the finite intersection property by the lemma and disjointness of the chosen lengths within each column.
+
+For fixed $i$, a partial decoder given $n$ reconstructs its choice by search and reads the index of a slot using exactly $k_n$ bits. The domain at that auxiliary input is prefix-free. The overhead depends on $i$ alone. As in Theorem~\ref{t:lower}, the cylinders from the permanently unanswered requests for fixed $i,j$ beyond any cutoff form a dense open set enumerable relative to the halting set whenever the series diverges. This gives, for every weakly $2$-generic $X$ and every permitted $Y$,
+\[
+           \sup_n\left(C(X_n\mid n)-K^Y(X_n\mid n)-g(n)\right)=\infty .
+\]
+It proves part~1 since $K(z\mid n)\ge C(z\mid n)-O(1)$. Passing to an oracle of PA degree adds at most a fixed simulation cost.
+
+\section{Two lengths can destroy admissibility}\label{s:sparse}
+
+For continuous a priori complexity and for prefix-free complexity given the length, taking the pointwise minimum of two admissible allowances preserves admissibility. Indeed the weight of the minimum is the maximum of the weights, and the sum stays finite. For plain complexity even two computable allowances can be incompatible. The obstruction is visible in a tournament using just two input lengths. Think of program lengths as players. When two compete, we retain the one on which the ordinary machine has spent more and let the oracle use the other one. Successive halving has a classical antecedent in the lower bound for online assignment \cite[Section~3.2]{anr}.
+
+\begin{proposition}\label{p:pair}
+Suppose $g$ is upper semicomputable and
+\begin{equation}\label{eq:two}
+          \sup_{n\ge 2,\ m\ge 2n}
+              \frac{\log n}{2^{g(n)}+2^{g(m)}}=\infty .
+\end{equation}
+Then $g$ fails for plain complexity given the length on every weakly $2$-generic real against every oracle of PA degree.
+\end{proposition}
+
+\begin{proof}
+Fix $u$ and a margin $j$. Use current upper estimates $a_n,a_m$ to find $m\ge2n$ with $n$ arbitrarily large compared with $|u|$, for which
+\[
+           H=\lfloor\log n\rfloor-4
+                  > 2^{j+1}(2^{a_n}+2^{a_m}).
+\]
+This is possible by \eqref{eq:two}. Freeze the estimates. Start a tournament on the $2^H$ program lengths $1,\ldots,2^H$. Pair the survivors in increasing order in each round. Give each of the $2^H-1$ matches a different $H$-bit name $w$.
+
+For a match $k<l$ and a word $s$ of length $k$, let $z_s$ be $uws$ padded with zeros to length $n$. For each word $t$ of length $l-k$, let $z_{st}'$ be $z_s t$ padded to length $m$. All these words fit since $2^H\le n/16$ and $n$ can be taken larger than $2|u|+16$. For each $(s,t)$ ask that the oracle table contain
+\[
+            z_s\text{ in row }(n,k)
+                    \qquad\text{or}\qquad
+            z_{st}'\text{ in row }(m,l).
+\]
+The table is an oracle as in Section~\ref{s:cellcodes}, now with $2^r$ places in each row $(d,r)$, indexed by all programs of length $r$ on auxiliary input $d$. Wait for a mark on either word, where the threshold for a mark is $C(z\mid d)<r+a_d+j$.
+
+A marked word gives the corresponding player $r$ a score of $2^{-r}$, counted once per word in its row. If all requests in the match are answered, the sum of the two scores increases by at least one. For each $s$, either its early word is marked or all $2^{l-k}$ late extensions are marked, contributing at least $2^{-k}$ either way. The match names prevent reuse. Advance the player with the larger accumulated score. The average score of the survivors increases by at least $1/2$ per round. The last player would have score at least $H/2$, whereas counting the programs in the two rows bounds every score by $2^j(2^{a_n}+2^{a_m})$.
+
+Every transcript, even one ending in a pending request, is feasible. All the requests of a match fit in the losing player's row, whichever player loses. Each player loses only once, and an unfinished match can use either row. Arrange disjoint pairs for the searches in each column as in Section~\ref{s:cellcodes}. A permanently unanswered request gives an extension of $u$ on which each permitted table saves at least $g(d)+j-O(1)$ bits at $d=n$ or $m$. The dense open set and simulation arguments give the conclusion.
+\end{proof}
+
+\begin{theorem}\label{t:min}
+There are computable allowances $g_0,g_1$, each admissible for plain complexity given the length, whose pointwise minimum is not admissible. In particular no admissible allowance is bounded, up to additive constants, by every computable admissible allowance.
+\end{theorem}
+
+\begin{proof}
+Put $N_0=1024$ and $N_{i+1}=2^{2^{N_i^2}}$. For $b=0,1$ define
+\[
+       g_b(n)=
+       \begin{cases}
+          4N_{i-2} & n=N_i,\ i\ge2,\ i\equiv b\pmod{2},\\
+          n & \text{otherwise}.
+       \end{cases}
+\]
+We first explain why one parity can be handled alone. At a single length $n$, let $\mathcal Q$ be a nonempty effectively closed subclass of the given $\PP$. For each $r\ge0$ the list
+\[
+       \{z\in\{0,1\}^n:\ \forall Y\in\mathcal Q,\ C^Y(z\mid n)<r\}
+\]
+is c.e.\ uniformly from a description of $\mathcal Q$, by compactness. Its size is less than $2^r$, as seen by fixing any single member of $\mathcal Q$. Thus $r$ bits of index, together with a description of $\mathcal Q$, suffice to print any word on that list, given $n$.
+
+At a special length $n=N_i$ let $\mathcal Q$ be the paths surviving all threshold requirements at the earlier special lengths of this parity. Each requirement has the form $C^Y(X_d\mid d)\ge r_d$, with $0\le r_d\le d$, hence defines an effectively closed condition once the finite data are given. We can describe all these data in at most $3N_{i-2}$ bits. Indeed $n$ determines the earlier lengths, $X_{N_{i-2}}$ gives every word, and the thresholds can be written in fixed fields of $d$ bits each, with $\sum_d d\le 2N_{i-2}$. Pad the advice to exactly $3N_{i-2}$ bits. A plain decoder knows the size of this field from $n$, so the remaining program length tells it $r$. Its fixed overhead $c$ depends on $\PP$ and the parity alone.
+
+Starting with $\mathcal Q=\PP$, choose
+\[
+              r_n=\max\{0,\min(n,C(X_n\mid n)-3N_{i-2}-c-1)\}.
+\]
+If $r_n>0$ and every remaining path violated this threshold, the preceding list description would give $C(X_n\mid n)\le 3N_{i-2}+r_n+c$, a contradiction. Retaining the paths satisfying the new threshold therefore preserves nonemptiness. Compactness gives a single path through all the requirements. The literal upper bound $C(X_n\mid n)\le n+O(1)$ handles the cap at $n$ and the ordinary lengths. This proves admissibility of $g_b$.
+
+For $g=\min(g_0,g_1)$ take $n=N_{i-1}$ and $m=N_i$ with $i\ge3$. Then $\log n=2^{N_{i-2}^2}$, while $2^{g(n)}+2^{g(m)}\le 2^{4N_{i-2}+1}$. Proposition~\ref{p:pair} applies. Any admissible bound dominated up to a constant by both $g_0$ and $g_1$ would make their minimum admissible as well.
+\end{proof}
+
+The same example shows why a criterion based only on the convergence of a series of nonnegative costs, one cost for each individual $(n,g(n))$, cannot characterize admissibility. The cost of the minimum at $n$ is one of the two original costs at $n$. Here the interaction between two lengths matters even when all other lengths impose no restriction.
+
+\section{Prices for plain descriptions}\label{s:prices}
+
+For a fixed auxiliary input, a prefix-free machine has a unit Kraft budget. A plain machine may use all strings of length $k$, then all strings of length $k+1$, and so on. If we simply sum the budgets over the useful program lengths, the argument of Section~\ref{s:prefix} costs a factor of order $n$. A different rule brings this factor down to $\ell(n)$.
+
+Think of a request with two possible explanations. If one of the two kinds of descriptions has already been used much more often, we should hesitate before spending another description of that kind. The price below grows with the fraction of the supply used, as in exponential cost algorithms for online assignment \cite{aafpw}. We must also handle changes to the proposed allowance. We discount the price after such a change, keeping all the credit already earned by individual words.
+
+\subsection{The allocation rule}
+
+Assume \eqref{eq:weighted}. Replace $g(n)$ by $a_n=\min(g(n),2\ell(n))$. The new weighted series is still finite, since $\sum_n\ell(n)2^{-2\ell(n)}<\infty$. Fix an integer $D\ge1$ such that
+\[
+                            \sum_n\ell(n)2^{-a_n}\le D/16 .
+\]
+Use nonincreasing integer approximations $a_n(s)$ starting at $2\ell(n)$. Each length undergoes at most $2\ell(n)$ strict decreases.
+
+For $0\le r<n$ give the pair $(n,r)$ an initial price $P_{nr}=2^{-4\ell(n)}$. Give each word $z$ of length $n$ a credit $q_{nr}(z)$, initially zero. Credit never decreases and a word is marked at this pair when its credit reaches one. At every strict decrease of $a_n(s)$ retire the current prices at length $n$ and start new ones at a quarter of their last values.
+
+A request consists of a finite word $v$ and a nonempty list of pairs $(n,r)$, with distinct $n\le |v|$. For a listed pair write $z=v\res n$ and $k=r-a_n(s)$. Require $k\ge0$ and $q_{nr}(z)<1$ at every listed pair. Act if there is a finite certificate for
+\begin{equation}\label{eq:plaincover}
+          \forall Y\in\PP\ \exists (n,r)\text{ listed},\qquad
+                                C^Y(v\res n\mid n)\le k .
+\end{equation}
+Here $\PP$ is the prescribed nonempty effectively closed class. As in Proposition~\ref{p:upper}, visit all potential requests fairly and test the current inequalities with stage-bounded computations.
+
+Choose the largest $t$ for which no listed credit passes one under the simultaneous increases
+\begin{equation}\label{eq:price}
+                \Delta q_{nr}(z)=\frac{t\,2^k}{P_{nr}},\qquad
+                \Delta P_{nr}=\frac{t\,\ell(n)2^{-a_n(s)}}D .
+\end{equation}
+All quantities are rational and some listed word is marked at the end of this step.
+
+\subsection{Two ways of counting the increases}
+
+Stop at any finite stage. Let $Z$ be the sum of the $t$ used and $B$ the sum of the last prices of all retired and current accounts. We may count untouched initial accounts as well. Their initial sum $B_0=\sum_n n2^{-4\ell(n)}$ is finite. All replacements together cost at most $B/4$, and the total increase at any step is at most $t/16$, by distinctness of the lengths. Hence
+\[
+                             B\le B_0+B/4+Z/16 .
+\]
+
+To bound $Z$, fix a single $Y_*\in\PP$ and charge each $t$ in full to one of its witnesses in \eqref{eq:plaincover}. During the lifetime of any account $(n,r)$ the value of $k$ is fixed. For any one word $z$, the charges to this account through $z$ sum to at most $2^{-k}$ times its last price, since by \eqref{eq:price} they each equal $2^{-k}P_{nr}\Delta q_{nr}(z)$ and the total credit increase is at most one. Only words output by programs of length at most $k$ with oracle $Y_*$ and auxiliary input $n$ receive these charges. There are fewer than $2^{k+1}$ such words. Thus $Z\le 2B$, and consequently $B\le 8 B_0/5$. This bound holds at every finite stage.
+
+Now follow a fixed pair $(n,r)$ across \emph{all} its accounts. Every price increase has the relative size
+\[
+                      \frac{\Delta P_{nr}}{P_{nr}}
+                      =\frac{\ell(n)}{D\,2^r}\Delta q_{nr}(z).
+\]
+This lies in $[0,1]$, since $r\ge a_n(s)\ge a_n$ when we act. The base two inequality $\log(1+x)\ge x$ on that interval and the price bound give
+\[
+       \frac{\ell(n)}{D\,2^r}\sum_{|z|=n}q_{nr}(z)
+          \le \log\max(1,8B_0/5)+4\ell(n)+2\cdot2\ell(n).
+\]
+The last two terms pay for the initial price and for every possible discount. Thus at most $O(D2^r)$ words are ever marked at $(n,r)$.
+
+\subsection{Choosing the path}
+
+There is a plain machine describing every marked word at $(n,r)$ by $r+b$ bits, given $n$, for a single sufficiently large $b$. It recovers $r$ from the program length and uses the program as the index in the enumeration of marked words at $(n,r)$.
+
+Fix $X$. If every $Y$ has a witness $n$ at which $r=C^Y(X_n\mid n)+a_n<n$ and $X_n$ is unmarked at $(n,r)$ in the limit, the corresponding finite oracle computations give a cover of $\PP$. Choose a finite subcover. At each repeated length keep only the largest selected $r$. Its word is still unmarked at that pair, and the inequality in \eqref{eq:plaincover} still covers all the oracles covered at this length. After stabilization of the finitely many $a_n(s)$, this request must eventually act and mark a listed word, a contradiction. For the resulting $Y$, use the marked-word descriptions when $r<n$ and the literal description when $r\ge n$. This gives \eqref{eq:conditional} for $C$ and proves the sufficient condition of Theorem~\ref{t:prices}.
+
+\section{Forcing a loss at several program lengths}\label{s:match}
+
+The obstruction for plain complexity comes from two choices a table can defer. First, it may wait to see which of many \emph{input} lengths is the last one serving a prediction. Second, it may wait to see which \emph{program} length is about to drop out of use. The first choice was already present in Theorem~\ref{t:conditional}. The second was the basis of Proposition~\ref{p:pair}.
+
+With just two input lengths we could charge every request in a match to the player who would eventually lose. To detect the logarithmic threshold we have to combine many tournaments. They compete for a single opportunity to cover each request. The difficulty is already present with two tournaments. Suppose each of them offers a choice between two program lengths. An answer using one player in the first tournament gives no score to anyone in the second. Asking both tournaments separately can force that score, but then both must pay. The next lemma forces both scores with a single total budget, while leaving the choice of the paying player in each tournament open.
+
+\subsection{A finite game on nested partitions}
+
+A \emph{slot} in this game is a formal alternative that may appear in several requests. An answer declares one of the offered slots paid. A paid slot stays paid and may be used again as an answer. A cover of the requests is any set of slots meeting every request. It may use slots different from those paid.
+
+Take an interval of dyadic length $\rho$ and a finite ordered list of pairs of partitions. In pair $i$ the early cells have length $\alpha_i$ and the late cells length $\beta_i$. Assume
+\[
+              \rho\ge\alpha_1\ge\beta_1\ge\alpha_2\ge\beta_2
+                         \ge\cdots\ge\alpha_m\ge\beta_m>0 ,
+\]
+with all lengths powers of two. The left endpoints of the partitions agree. Give every cell in every partition a distinct slot. Regard cells as half-open.
+
+\begin{lemma}\label{l:packet}
+There is a finite strategy in which the cells in each request have a common point. If the strategy finishes, the sum of the lengths of the distinct paid cells in each pair is at least $\rho/2$. The strategy also gives numbers $t_i\ge0$ with $\sum_i t_i\le\rho$. For \emph{any} choice of one side, early or late, of each pair, a cover exists using only those sides, with total length at most $2t_i$ in pair $i$. At any earlier stage, including a pending request, the same cover assertion holds with possibly different $t_i$.
+\end{lemma}
+
+\begin{proof}
+The empty list has no requests. For a nonempty list, process the early cells of the first pair separately and add the bounds. Fix such a cell $I$ of length $\alpha$, with slot $A$. Let $I_1,\ldots,I_r$ be its late cells, each of length $\beta=\alpha/r$, with slots $B_1,\ldots,B_r$.
+
+In each $I_j$ run the strategy for the remaining pairs, adding $A,B_j$ to every request. If one of the two extra slots answers, finish this smaller strategy without the extra slots, repeating the interrupted request in its original form. Call this cell interrupted. Otherwise call it complete. In particular, for an empty list of remaining pairs every cell is complete. In either event the strategy for the remaining pairs runs to its end. Its own cover meets all the augmented requests, because each of them contains the corresponding original request.
+
+If at least half the cells are complete, ask for $\{A,B_j\}$ alone for each complete cell. Charge their total length to the first pair. In these cells discard the covers for all later pairs. All requests there can be met by buying $A$, or by buying just the corresponding $B_j$'s. The cost of $A$ is at most twice the length charged. Retain the inductive charges and covers in the interrupted cells. If fewer than half are complete, make no extra requests and retain every inductive charge and cover. No length is charged twice.
+
+In the first case an answer in each complete cell either pays $A$ or pays all its indicated late slots. In the second case the interruptions have already paid $A$ or more than half the late slots. Thus the first pair earns at least $\alpha/2$. The remaining pairs earn their inductive bounds on all of $I$, including the cells whose covers were discarded. Within each request the cells have a common point, since each added option contains the cells in the original request.
+
+For a partial transcript before the additional two-slot requests, keep the inductive covers, using the partial cover in an unfinished call. During the additional requests use the first-case cover for all complete cells. This proves the intermediate assertion and completes the induction.
+\end{proof}
+
+\subsection{How one slot uses a set of input lengths}\label{s:slots}
+
+A band consists of the lengths in $[L,2L)$ for $L=2^h$. We keep two disjoint sets of $P=L/8$ consecutive input lengths, starting at $L$ and at $3L/2$. Call them the early and late pools. A player is an integer $k$ representing a plain program length. The table for this band has $2^k$ words of length $n$ available for each $n$ in either pool and each player $k$. A slot for this player in a pool specifies one word at each length of the pool, all on the same branch. Its normalized cost is
+\[
+                             v_k=\frac{1}{(P/2)2^k}.
+\]
+Different slots of the same player in the same pool must specify different words at every length. We show below how to achieve this.
+
+Fix an integer $a_h\ge0$ in the band and a margin $j\ge1$. Mark a word at $(n,k)$ as soon as we see
+\begin{equation}\label{eq:mark}
+                             C(z\mid n)< k+a_h+j .
+\end{equation}
+Each slot initially offers all $P$ input lengths. To implement a request among slots, impose the clopen condition that for at least one offered slot the table contains its specified word at one of its still available lengths, in the row for the indicated player. Wait for a mark on an offered entry, delete that length from that slot alone and issue the reduced request. Stop as soon as one slot has suffered $P/2$ deletions in total and declare it paid. If a paid slot occurs later, it can answer immediately. We never delete from a paid slot. Ties are resolved in a fixed order.
+
+Two counts explain the normalization.
+\begin{enumerate}
+\item A cover of the slot requests using total cost at most one per player per pool can be realized by a table. For each selected slot choose one of its remaining lengths and store its word there. There are at least $P/2$ choices, each with $2^k$ positions. At every choice fewer than $(P/2)2^k$ positions have previously been taken for this player and pool. The chosen length was offered on every earlier appearance of the slot, including every repetition of a reduced request. The argument applies also during an unfinished deletion process.
+\item In one pool a player has fewer than $P2^{k+a_h+j}$ marked entries. Each paid slot has used $P/2$ distinct marks, disjoint across its slots. Thus the total normalized cost of paid slots for this player in both pools is at most
+\begin{equation}\label{eq:score}
+                                    8\cdot 2^{a_h+j}/P .
+\end{equation}
+We call this total the score of the player.
+\end{enumerate}
+An unanswered reduced request consists entirely of unmarked words. Every permitted table supplies a program of length $k$, apart from a fixed decoding overhead, at one of these words.
+
+\subsection{A tournament in each band}
+
+Fix a starting word $u$ and a finite set of band indices in
+\[
+              a\le h\le \lfloor 2^a/128\rfloor,\qquad
+                 a\ge20,\qquad |u|<2^a/2 .
+\]
+In each band assume $a_h+j\le2h$. In the formulas below the parameters $L,P,H,D$ and the set of players belong to the individual band. Let $H$ be the largest power of two at most $h-7$ and put
+\begin{equation}\label{eq:players}
+          D=\max\{1,2^{a_h+j}/P\},\qquad
+              k=L/16+1,\ldots,L/16+2^H .
+\end{equation}
+There are $2^H\le L/128$ players. Every score is at most $8D$ by \eqref{eq:score}. We write $H_h,D_h$ when comparing bands.
+
+Use the interval $[0,1)$ to order requests. In each band divide it into $H$ rounds of equal duration. In round $s=1,\ldots,H$ there are $2J$ remaining players, $J=2^{H-s}$. Pair them in increasing order and give each match a consecutive interval of duration $1/(HJ)$. The player with higher cumulative score at the end of a match advances, with a fixed tie rule. Only the other player will have to pay for the cover in that match.
+
+In a match between $k<l$, use the early pool for $k$ and the late pool for $l$. The speed of the match is
+\[
+                                  c=256\,D J .
+\]
+Set its two cell widths to $v_k/c$ and $v_l/c$, respectively. This converts the length of a paid cell into score by multiplication by $c$. The following choice of a common time step allows us to decide which matches are active before invoking Lemma~\ref{l:packet}:
+\[
+                                \rho=2^{-2^a/32}.
+\]
+
+\begin{lemma}\label{l:address}
+All match boundaries are multiples of $\rho$. In each time step of length $\rho$ the two cell widths from each active match, taken in increasing order of bands, meet the requirements of Lemma~\ref{l:packet}. The score cost of a whole time step satisfies $2c\rho\le 1/4$ in every match. We can assign words extending $u$ to all slots, effectively as play proceeds, so that every request is on a chain and different slots of a player in the same pool have distinct words at every length.
+\end{lemma}
+
+\begin{proof}
+All time lengths are powers of two. We have $\log(HJ)\le2h$ and $\log c\le2h+11$, since $P=2^{h-3}$ and $a_h+j\le2h$. The upper bound on $h$ gives the boundary and cost estimates. For a slot of player $k$ write $p=\log(c/v_k)$, so that its cell width is $2^{-p}$. We have
+\[
+                 L/16<p\le 9L/128+3h+11<L/8 .
+\]
+Thus the widths divide $\rho$, and even the finest partition in one band is coarser than either partition in the next band.
+
+Number the bits of a word starting at zero. For each band reserve the $L/8$ places starting at $7L/8$ for its early pool and the $L/8$ places starting at $5L/4$ for its late pool. The first range ends just before the early pool. The second lies strictly between the pools. The last length used in the preceding band is less than $7L/8$. All reserved places therefore follow $u$, and the reservations are disjoint.
+
+For a point of a time step, start with $u$ and fill the remaining places with zeros, except as follows. In the range for each active side write the first $p$ digits of the binary expansion of the time coordinate, using the expansion ending in zeros at dyadic rationals. These digits name the dyadic cell of width $2^{-p}$. For a slot use the prefixes at the lengths of its pool. These prefixes are constant throughout its cell, since earlier written digits have no greater precision and later ones lie beyond the pool. A common time point therefore supplies a common extension for the whole request. Finally, distinct cells of a given player and pool have disjoint time intervals, even across different rounds. Their binary addresses are incomparable, so padding with zeros preserves their distinction.
+\end{proof}
+
+\subsection{Keeping the cover and forcing the score}
+
+Initially each match is active. At the start of a time step take just the currently active matches, one at most from each band. Run Lemma~\ref{l:packet} with these pairs, implementing its requests by Section~\ref{s:slots}. In a completed step record the charges $t_i$ from the lemma. Add $2c t_i$ to the cover budget used by match $i$. As soon as this cumulative use reaches $1/2$, make the match inactive for the rest of its interval. A new match always starts with zero use.
+
+Every finite transcript has a cover within the table capacities. Indeed, the budget of an active match is less than $1/2$ at the beginning of a step and can increase by at most $2c\rho\le1/4$, even if the current step is unfinished. When the loser is determined, pay for every step of this match on the loser's side. The simultaneous freedom of choice in Lemma~\ref{l:packet} is used here. A player loses only once. In the current match either side can provisionally pay, since both players have won all their earlier matches. This proves feasibility including any pending request.
+
+Suppose all requests are answered. Call a match good if it never reached the cutoff $1/2$, and bad otherwise. In a good match the two scores increase by a combined amount at least
+\[
+                               \frac{c}{2HJ}=\frac{128D}{H}.
+\]
+If a fraction $f_s$ of the matches in round $s$ are good, the average score of the advancing players exceeds or equals the entering average plus $64D f_s/H$. This follows by retaining the larger of the two scores in each match. The final score is at most $8D$, so $\sum_s f_s\le H/8$.
+
+Each bad match required charges of total duration at least $1/(4c)$. In a round with $J$ matches, this consumes at least $(1-f_s)/(1024D)$ of the unit time interval. Across all rounds the band must therefore receive at least
+\[
+                            \frac{7H}{8192D}.
+\]
+But the sum of the charges over \emph{all} bands and steps is at most one. Consequently
+\begin{equation}\label{eq:budget}
+                       \sum_h \frac{H_h}{D_h}>2048
+\end{equation}
+forces a permanently unanswered request. The time in this argument is an indexing device. It places no restriction on how long we wait for descriptions to appear.
+
+\subsection{Finding the bands}
+
+Suppose \eqref{eq:windows} fails. For any fixed $j$ and arbitrarily large lower cutoff, search within one of the indicated windows for a finite set of bands satisfying \eqref{eq:budget}. Use as $a_h$ the maximum of the current upper estimates for the finitely many lengths of that band, and require $a_h+j\le2h$. Freeze a successful choice.
+
+To see that the search succeeds, first use the limiting $G_h$. The indices excluded by $G_h+j>2h$ have finite total weight, bounded by $\sum_h h 2^{j-h}$. On the others,
+\[
+                   H_h/D_h=\min\{H_h,H_h\,2^{h-3-G_h-j}\}.
+\]
+Here $H_h\ge h/4$. If truncation occurs infinitely often, the individual truncated terms along those indices tend to infinity. Each such index $h$ lies in the window beginning at $h$. Otherwise, beyond the finitely many truncations the terms dominate a fixed positive multiple of $h2^{h-G_h}$. This proves that a finite successful choice exists. It appears after finitely many estimates have stabilized.
+
+Arrange the searches for $(u,j)$ in separate columns for the indices of upper approximations as in Section~\ref{s:cellcodes}. Take each new window beyond all previously selected bands in its column. Each slot condition is clopen. The cover proof gives a nonempty effectively closed class of tables, and the machine for column $i$ can use its program length $k$ and auxiliary input $n$ to read one of the $2^k$ table positions. At the permanently unanswered request, every extension $X$ of the longest word and every permitted table $Y$ therefore give some $n,k$ with
+\[
+            C(X_n\mid n)\ge k+a_h+j,\qquad C^Y(X_n\mid n)\le k+O_i(1).
+\]
+Since $a_h\ge g(n)$ this gives the required excess loss. The dense open sets relative to the halting set and the passage to PA degrees are exactly as in Section~\ref{s:cellcodes}. This completes the proof of Theorem~\ref{t:prices}.
+
+\begin{corollary}\label{c:single}
+A single nonempty effectively closed class witnesses all the negative assertions in Theorems~\ref{t:cost}, \ref{t:conditional} and \ref{t:prices} and Proposition~\ref{p:pair}. One real of low degree witnesses them all on that class.
+\end{corollary}
+\begin{proof}
+Take the product of the five classes, with the projections built into the decoders. For the low real, add all the new families of searches to the construction of Corollary~\ref{c:low}, visiting each index and margin infinitely often. With the current prefix $u$, ask the halting set whether the corresponding finite choice in its column is ever made, including the earlier choices required to reach it. Whenever it is made, the finite argument guarantees a permanently unanswered request, independently of any convergence claim for the index. Extend to its longest word. The jump decisions are unchanged.
+\end{proof}
 
 \section{Random oracles and mass stopped at finite strings}\label{s:random}
 
@@ -415,12 +777,23 @@ for all sufficiently large $k$. These open sets are uniformly c.e.\ relative to 
 
 The mass at $u$ in Lemma~\ref{l:stopped} can be strictly greater than the sum of the masses at its children. For instance, the capacity at $u$ might be one and both child capacities a quarter. A witness through $u$ can still use the full unit. The computation that justifies this use made its observation no later than $u$. Extending that mass to infinite paths would impose restrictions on observations yet to be made. This is precisely where the convexity condition disappears.
 
-
 \section*{Acknowledgment}
-Zirun Nie proposed pursuing open problems in mathematical logic and asked for the results to be checked against their original formulations. Astra, the GPT-6-family assistant in OpenAI Codex, identified Lutz's questions while working on the selection of an oracle for a projection argument. Astra developed the proofs, located the related conjecture of Simpson and Stephan, checked the references, wrote the manuscript and prepared and ran the accompanying finite tests. Those tests concern the allocation rules and the finite counting arguments. The infinite assertions rely on the proofs above.
+Zirun Nie proposed pursuing open problems in mathematical logic and asked for the results to be checked against their original formulations. Astra, the GPT-6-family assistant in OpenAI Codex, identified Lutz's questions while working on the selection of an oracle for a projection argument. Astra developed the proofs, located the related conjecture of Simpson and Stephan, checked the references, wrote the manuscript and prepared and ran the accompanying finite tests. Those tests concern the allocation rules and the finite counting arguments, including the nested partitions and price updates added in this version. The infinite assertions rely on the proofs above.
 
+\clearpage
 \begin{thebibliography}{9}
 \raggedright
+\bibitem{aafpw}
+J. Aspnes, Y. Azar, A. Fiat, S. Plotkin and O. Waarts,
+\href{https://doi.org/10.1145/258128.258201}{On-line routing of virtual circuits with applications to load balancing and machine scheduling},
+\emph{Journal of the ACM} \textbf{44} (1997), 486--504.
+
+\bibitem{anr}
+Y. Azar, J. Naor and R. Rom,
+\href{https://doi.org/10.1006/jagm.1995.1008}{The competitiveness of on-line assignments},
+\emph{Journal of Algorithms} \textbf{18} (1995), 221--237.
+See also \href{https://www.cs.tau.ac.il/~azar/asg.pdf\#page=7}{the authors' manuscript, Section~3.2}.
+
 \bibitem{gacs}
 P. Gács,
 \href{https://cs-web.bu.edu/faculty/gacs/papers/day.pdf}{Expanded and improved proof of the relation between description complexity and algorithmic probability},

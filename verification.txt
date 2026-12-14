@@ -2,3 +2,8 @@ Weighted levels: 157 schedules, 601 completed histories, 1003 possible waiting p
 Conditional lists: 34863 orders of deletions across all rounds for 1 to 5 lengths
 Upper allocation: 5600 branches with a common admissible oracle, 5600 individual charges
 Stopped mass: 1350 first-crossing identities, 3209 admitted words, 1658 strict failures of the child capacity inequality
+Cell lemma: 168 budgets, 11246 prefixes of runs, 3338 completed runs
+Nested partitions: 12755 prefixes of runs, 7120 completed runs, all orientations checked
+Pricing: 2155 requests, 1551 discounts, 7174 credit updates
+Addresses: 30720 common time points, 7748 slot assignments
+Two lengths: 19585 states, 18117 complete four-player score histories
