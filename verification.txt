@@ -1,0 +1,4 @@
+Weighted levels: 157 schedules, 601 completed histories, 1003 possible waiting positions
+Conditional lists: 34863 orders of deletions across all rounds for 1 to 5 lengths
+Upper allocation: 5600 branches with a common admissible oracle, 5600 individual charges
+Stopped mass: 1350 first-crossing identities, 3209 admitted words, 1658 strict failures of the child capacity inequality

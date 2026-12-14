@@ -1,0 +1,464 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[hmargin=25mm,vmargin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,fontspec,unicode-math}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\setmainfont{Times New Roman}
+\setmathfont{texgyretermes-math.otf}
+\setlength{\parskip}{6bp}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\AtBeginDocument{\fontsize{12bp}{19bp}\selectfont}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Ca}{2^\omega}
+\newcommand{\res}{\mathbin{\upharpoonright}}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\KM}{\mathrm{KM}}
+\newcommand{\Km}{\mathrm{Km}}
+\newcommand{\pref}{\preccurlyeq}
+\newcommand{\bt}{2^{<\omega}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\emp}{\langle\rangle}
+\hypersetup{pdftitle={The cost of preserving initial segment complexity},pdfauthor={Zirun Nie}}
+\begin{document}
+\begin{center}
+{\fontsize{19bp}{23bp}\selectfont\bfseries The cost of preserving initial segment complexity\par}
+\vspace{5pt}{\large Zirun Nie\par}
+Qiuzhen College, Tsinghua University\par
+14 December 2026 \quad Version 1.0
+\end{center}
+
+\noindent\textbf{Abstract.}
+Given a real $X$ and an infinite computable binary tree $T$, we ask for a path through $T$ that preserves the information in every prefix of $X$. We determine the exact cost of preservation for continuous a priori complexity. An upper semicomputable allowance $g(n)$ works for all trees and all reals, up to an additive constant, precisely when $\sum_n 2^{-g(n)}$ converges. Thus the least such allowance is the prefix-free complexity of the length. In the divergent case every oracle of PA degree exceeds the allowance by unbounded amounts on every weakly $2$-generic real. The proof uses a finite allocation problem on a binary tree. One branch of the construction makes an early assignment expensive. The other forces two separate payments where a measure chosen in hindsight can use the same mass twice. We also construct a computable tree all of whose paths correctly predict infinitely many prefixes of every weakly $2$-generic real at lengths where the plain complexity conditional on the length is at least $\log_2 n-O(1)$. These results answer two questions of Patrick Lutz. For computable lower bounds on complexity we prove the propagation conjecture of Simpson and Stephan by allowing mass to stop at finite strings.
+
+\section{Choosing a path}
+
+For a single prefix the problem has a short solution. Let $M$ be a universal lower semicomputable continuous semimeasure and $M^Y$ its uniform oracle version. Let $\PP$ be the nonempty set of paths through a computable binary tree. The function
+\[
+                     \sigma\longmapsto \inf_{Y\in\PP} M^Y(\sigma)
+\]
+is a lower semicomputable semimeasure. Indeed, a strict lower bound can be certified by finitely many computations covering $\PP$, and the semimeasure inequality survives the infimum. The infimum is attained by lower semicontinuity and compactness. It follows that each finite string $\sigma$ admits a path $Y$ with
+\[
+                         M^Y(\sigma)\le c M(\sigma),
+\]
+where $c$ depends on the tree alone. Can we choose the \emph{same} path for a string and all its extensions along a given real?
+
+This is the question of preserving a priori complexity posed by P.~Lutz \cite{lutz}. We follow his notation $\KM(\sigma)=-\log M(\sigma)$, with base two logarithms throughout. Write $X_n=X\res n$ for the prefix of length $n$ of $X\in\Ca$, and $K(n)$ for the prefix-free complexity of the integer $n$. We take lengths to start at one.
+
+\begin{theorem}\label{t:cost}
+Let $g:\N_{\ge1}\to\N$ be upper semicomputable. The following conditions are equivalent.
+\begin{enumerate}
+\item For every nonempty effectively closed class $\PP\subseteq\Ca$ and every $X\in\Ca$ there are $Y\in\PP$ and $c\in\N$ such that
+\begin{equation}\label{eq:pres}
+                \KM^Y(X_n)\ge \KM(X_n)-g(n)-c
+                \qquad\text{for all }n.
+\end{equation}
+\item $\displaystyle\sum_{n\ge1}2^{-g(n)}<\infty$.
+\item $g(n)\ge K(n)-O(1)$ for every $n$.
+\end{enumerate}
+In the convergent case the constant in \eqref{eq:pres} can be chosen independently of $X$. In the divergent case one computable tree works against all such $g$ at once. For every weakly $2$-generic $X$ and every path $Y$ through this tree,
+\[
+                 \sup_n\bigl(\KM(X_n)-\KM^Y(X_n)-g(n)\bigr)
+                    =\infty.
+\]
+The same conclusion holds for every $Y$ of PA degree.
+\end{theorem}
+
+The constant allowance in Lutz's question fails. So does $\lceil\log n\rceil$, even with an additional $\lceil\log\log n\rceil$ for $n\ge2$. Replacing the coefficient of this second term by any rational $1+\eps>1$ suffices. The statement for $K(n)$ records more. It gives a single allowance that also takes advantage of exceptionally simple lengths.
+
+The restriction on $g$ specifies a natural class of effective bounds. Upper semicomputability means that an algorithm gives decreasing integer approximations, with no prescribed time for stabilization. A class is effectively closed if its complement is a computably enumerable union of cylinders. Such classes are precisely the path sets of computable binary trees. Given the enumeration, keep a string of length $m$ in the tree if none of its prefixes has been excluded by stage $m$. A real is weakly $2$-generic if it belongs to every dense open set given by a union of cylinders enumerable with the halting set as oracle. These reals form a comeager set. We use the characterization of PA degrees by the ability to compute a member of every nonempty effectively closed class in Cantor space \cite[Section~1]{hhsy}.
+
+Lutz also asks about plain complexity $C$ when the length is given. This removes the elementary obstruction that an oracle may compress the length itself. There is still an obstruction, even with one prediction per length.
+
+\begin{theorem}\label{t:conditional}
+There is a nonempty effectively closed class $\PP$ and a single total computable procedure with oracle $Y\in\PP$ which, on input $n$, gives a word $s_Y(n)$ of length $n$. For every weakly $2$-generic real $X$ and every $Y\in\PP$ there are infinitely many $n$ with
+\[
+             s_Y(n)=X_n,\qquad C(X_n\mid n)\ge\log n-1.
+\]
+In particular $C^Y(X_n\mid n)=O(1)$ at these lengths, uniformly in $Y$. The unbounded loss also holds for prefix-free complexity conditional on the length.
+\end{theorem}
+
+Taking the product of the two classes gives one tree witnessing both failures. We will also obtain a single low real on which both conclusions hold, simultaneously for all divergent allowances. In each case the saving takes place at lengths that may depend on the path. This dependence reconciles the conclusions with the infimum argument at the start of the paper.
+
+
+\subsection{Computable lower bounds}
+
+There are two ways to ask for preservation. We may prescribe a computable lower bound for the complexity of $X_n$, or we may seek to preserve its actual value. A real $X$ is \emph{strongly $f$-random} for a computable function $f:\bt\to\R$ if
+\[
+                           \KM(X_n)\ge f(X_n)-O(1)
+                           \quad\text{for all }n.
+\]
+We use the complexity characterization of strong $f$-randomness, including its relativization \cite[Theorem~2.8]{hhsy}. The constant may depend on $X$ and $f$. When $f(\sigma)=|\sigma|$ this is Martin-Löf randomness.
+
+For this last choice, the randomness preservation basis theorem of Reimann and Slaman and, independently, Downey, Hirschfeldt, Miller and Nies gives preservation relative to a member of any nonempty effectively closed class \cite[Theorem~4.2]{rs}. Reimann's effective capacitability theorem \cite[Theorem~5]{reimann} gives a route to the analogous result for computable convex orders, as explained by Lutz. Higuchi, Hudelson, Simpson and Yokoyama \cite[Theorem~4.7 and Corollary~4.8]{hhsy} proved preservation for arbitrary computable $f$, even simultaneously for countably many pairs $(X,f)$, by a single PA degree. This last fact makes the obstruction in Theorem~\ref{t:cost} particularly sharp. One may preserve \emph{every} computable lower bound satisfied by the prefixes of a weakly $2$-generic real, yet on those same prefixes incur losses exceeding $\log n$ by unbounded amounts. The constants for the computable bounds depend on the bounds.
+
+Our positive result for computable $f$ concerns a prescribed oracle. A real $Y$ is Martin-Löf random for a computable probability $\lambda$ relative to $X$ if it avoids the intersection of every uniformly $X$-c.e.\ sequence of open sets $U_j$ with $\lambda(U_j)\le2^{-j}$. Here c.e.\ means computably enumerable. For the fair coin measure we omit $\lambda$.
+
+\begin{theorem}\label{t:ss}
+Let $f:\bt\to\R$ be computable and let $\lambda$ be any computable Borel probability on $\Ca$. If $X$ is strongly $f$-random and $Y$ is Martin-Löf random for $\lambda$ relative to $X$, then $X$ is strongly $f$-random relative to $Y$.
+\end{theorem}
+
+For the fair coin measure this is the conjecture of Simpson and Stephan \cite[Remark~5.10]{ss}. Their Theorem~5.7 assumes convexity, that is,
+\[
+           2^{-f(\sigma)}\le 2^{-f(\sigma0)}+2^{-f(\sigma1)}.
+\]
+A probability with mass $2^{-f(\sigma)}$ on the cylinder $[\sigma]$ needs this inequality in order to respect the two child bounds. The proof in Section~\ref{s:random} assigns mass to \emph{finite observations}. Once an observation has been made at $\sigma$, its mass can stay there. This will also yield a bound on the probability that an oracle saves many bits.
+
+\subsection{Semimeasures and finite observations}
+
+A continuous semimeasure on the binary tree is a nonnegative function $p$ on $\bt$ with $p(\emp)\le1$ and
+\[
+                         p(u)\ge p(u0)+p(u1).
+\]
+Here $\emp$ is the empty word, $u\pref v$ means that $u$ is a prefix of $v$, and $[u]$ is its cylinder. We allow larger finite root masses when discussing allocations. Adding a mass $\delta$ stopped at $v$ increases $p(u)$ by $\delta$ at exactly the prefixes $u\pref v$. In particular, a sum over a prefix-free set is bounded by the root mass.
+
+A lower semicomputable function has uniformly computable nondecreasing rational approximations. With an oracle parameter $Y$, strict lower bounds have finite witnesses in $Y$ and give c.e.\ open sets of oracles. The universal semimeasure $M$ dominates each lower semicomputable continuous semimeasure within a multiplicative constant. The oracle universal semimeasure $M^Y$ does the same uniformly for each fixed oracle procedure. We use the convention of \cite[Section~5.3]{suv} for the underlying semimeasure, writing $\KM$ where that book writes $\mathrm{KA}$.
+
+We will use two elementary facts. First, finite unions of cylinders covering an effectively closed class can be recognized by search. Combine the proposed cover with the enumerated complement and wait for a finite cover of Cantor space. Second, nonnegative lower semicomputable weights $a(n)$ of finite sum satisfy $a(n)\le O(1)2^{-K(n)}$. To see this, request a description of $n$ of length $j+c$ each time $a(n)$ first exceeds $2^{-j}$, $j\ge0$. For bounded weights we can first scale by a fixed constant to have $a(n)\le 1$. The total Kraft weight is then bounded by $2^{1-c}\sum_n a(n)$. A sufficiently large fixed $c$ permits prefix-free coding by the Kraft--Chaitin theorem. No effective estimate of the tail is needed. Conversely the sum of $2^{-K(n)}$ is at most one. This proves the equivalence of the last two conditions in Theorem~\ref{t:cost}.
+
+
+\section{One allocation for every real}\label{s:upper}
+
+We use a sequence of weights $w_n$ on the levels of the tree. In the application $w_n=2^{-g(n)}$. The following proof gives a single lower semicomputable semimeasure before the real $X$ is chosen.
+
+\begin{proposition}\label{p:upper}
+Suppose $(w_n)_{n\ge1}$ is uniformly lower semicomputable, nonnegative and summable. Let $p^Y$ be a uniformly lower semicomputable family of continuous semimeasures, and let $\PP$ be nonempty and effectively closed. There is a lower semicomputable tree semimeasure $q$ of root mass at most $\sum_n w_n$ such that for every $X$ some $Y\in\PP$ satisfies
+\[
+                         w_n p^Y(X_n)\le q(X_n)
+                         \qquad(n\ge1).
+\]
+\end{proposition}
+
+\begin{proof}
+Start with zero mass. A finite word $v$ and a positive dyadic rational $\delta$ authorize an increase if
+\begin{equation}\label{eq:admit}
+               \forall Y\in\PP\ \exists n\le |v|,\quad
+               w_n p^Y(v\res n)>q(v\res n)+\delta ,
+\end{equation}
+where the minimum allowed $n$ is one. Add $\delta$ stopped at $v$. At each step $q$ in this rule denotes the current rational table.
+
+To implement the rule, revisit every pair $(v,\delta)$ infinitely often. On its visit at stage $s$, use stage-$s$ lower bounds for the left side of the strict inequality and the current table on the right. Test whether the resulting finite union of oracle cylinders together with the portion of the complement of $\PP$ enumerated by stage $s$ covers Cantor space. If it does, make the increase. This test never uses a certificate referring to an earlier value of $q$.
+
+Fix one $Y_*\in\PP$ solely to count the mass spent. For each increase choose any witnessing prefix $u$ for $Y_*$. Charge $\delta$ to $u$. Earlier charges to $u$ all passed through $u$, so their sum is at most the value of $q(u)$ just before this increase. Thus the cumulative charge to $u$ is bounded by $w_{|u|}p^{Y_*}(u)$. Summing level by level gives the asserted budget bound. This defines a lower semicomputable limit $q$.
+
+If the conclusion fails for some $X$, the open sets witnessing
+$w_n p^Y(X_n)>q(X_n)$ cover $\PP$. Compactness gives finitely many lengths. Decreasing the margins if necessary, one positive dyadic $\delta$ works in \eqref{eq:admit} for the limiting table and the corresponding prefix $v$ of $X$. For this fixed $\delta$, finitely many lower approximations and finitely much of the complement already certify the cover. Every sufficiently late visit therefore adds $\delta$, contradicting the budget bound.
+\end{proof}
+
+Taking $p^Y=M^Y$, a fixed scaling of $q$ is dominated by $M$. Taking logarithms proves the positive assertion of Theorem~\ref{t:cost}. The charge to a single node used all earlier increases that passed through it, including ones charged elsewhere. The estimate still adds the budgets of different levels. We next show why this sum is necessary.
+
+
+\section{The price of meeting nested requirements}\label{s:finite}
+
+Suppose a probability $p$ is known to satisfy
+\[
+                         p(0)\ge1\quad\text{or}\quad p(00)\ge1/2.
+\]
+A second allocation $q$ is to meet the same requirement before seeing the next one. If it puts at least a unit on $0$, ask for half a unit on $1$. Otherwise it has already spent half a unit on $00$, and we ask for a unit on $01$. In either case $q$ needs at least $3/2$ units. After both requests have been made, one unit suffices for $p$. In the first case split it between $00$ and $1$. In the second case put it all on $01$. The latter choice satisfies the first request by its \emph{other} alternative.
+
+The point of placing the two alternatives on a chain is that a real extending $00$ sees both of them. This permits a finite allocation problem to distinguish two orders of quantification in a basis theorem.
+
+\subsection{A weighted finite bound}
+
+A request is a nonempty finite list of pairs $(u,t)$, where all words $u$ in the list are comparable in the prefix order and each $t$ is positive and rational. A measure $p$ meets it if at least one pair satisfies $p([u])\ge t$. Given positive rational weights $a_d$ at certain levels $d$, an allocation $q$ answers it if at least one pair satisfies
+\[
+                              q(u)\ge a_{|u|}t .
+\]
+The pair used to answer may differ from the one used by $p$. The allocation may increase its values at any nodes, even before the first request. It may never decrease them, and at the end it must satisfy the tree inequalities. There is no fixed upper bound on its root mass in this finite problem.
+
+\begin{lemma}\label{l:finite}
+Let $v$ be a word, let $b>0$ be rational and let
+\[
+                |v|<d_1<\cdots<d_m,\qquad d_{i+1}\ge d_i+2.
+\]
+There is a computable strategy making finitely many requests at these levels below $v$. It waits for each answer before proceeding. It has the following properties.
+\begin{enumerate}
+\item At every stage, including a wait for an answer, all requests made so far can be met by a measure of mass at most $b$ supported on $[v]$.
+\item If the strategy finishes, then
+\begin{equation}\label{eq:finite}
+                         q(v)\ge \frac b2\sum_{i=1}^m a_{d_i}.
+\end{equation}
+\end{enumerate}
+The bound on the number of requests is independent of the waiting times.
+\end{lemma}
+
+\begin{proof}
+The empty list of levels needs no requests. At a nonempty list put
+\[
+          w=a_{d_1},\qquad k=\tfrac12\sum_{i=2}^m a_{d_i}.
+\]
+Extend $v$ to a word $r$ of length $d_1-1$, using zeros if necessary. If $w\ge2k$, make just the request $(r0,b)$. An answer already forces $q(v)\ge wb\ge (k+w/2)b$.
+
+Suppose $w<2k$, and set $e=wb/(2k)$, so $0<e<b$. Start the inductive strategy on $[r00]$ with budget $e$ and the remaining levels. Append the option $(r0,b)$ to \emph{every} request it makes. Each list stays on a chain. Whenever a reply uses the new option, stop this first strategy immediately. If both types of answer are available, take the new option. Otherwise pass the original reply to the inductive strategy and continue. We distinguish the two possible outcomes.
+
+\smallskip
+\noindent\emph{The option at $r0$ is taken.}
+Run the inductive strategy on $[r1]$ with budget $b-e$ and the remaining levels, with no extra options. All earlier requests can be met inside $[r00]$ at cost at most $e$, including the request that interrupted the first strategy. The two measures together cost at most $b$. Upon completion we have
+\[
+                       q(v)\ge wb+k(b-e)=(k+w/2)b .
+\]
+
+\smallskip
+\noindent\emph{The first strategy finishes using only its own replies.}
+Here $q(r00)\ge ke$. Run the inductive strategy on $[r01]$ with the full budget $b$ and the remaining levels. A measure meeting these new requests can be increased to mass exactly $b$ inside $[r01]$. It then meets every earlier request at $r0$. The allocation $q$, on the other hand, must retain the amount already assigned to $r00$. Hence
+\[
+                       q(v)\ge ke+kb=(k+w/2)b .
+\]
+
+Before either outcome the first strategy alone gives feasibility. The separation of the levels ensures that every subsequent request is strictly below the root of the relevant subproblem. The recursion makes at most two calls on a shorter list of levels at each step. This proves all assertions.
+\end{proof}
+
+It suffices that the replies give certified lower bounds on a final allocation $q$. The proof uses only the persistence of those bounds, together with the tree inequalities for the final allocation. Thus we can use rational lower approximations and wait for a strict inequality. A tie that lasts forever is then a request on which every entry satisfies $q(u)\le a_{|u|}t$.
+
+\begin{corollary}\label{c:finite}
+On any finite set of levels below $v$ with total weight $S$, the same game forces $q(v)\ge bS/4$ if all requests are answered.
+\end{corollary}
+\begin{proof}
+Use the heavier parity of levels in Lemma~\ref{l:finite}.
+\end{proof}
+
+For comparison, $bS$ always suffices in the finite game. For a fixed request, increase all prefixes of its longest word by the smallest nonnegative amount that answers it. If the amount is positive, charge it to a pair witnessing that request for a measure meeting the full transcript. As in Proposition~\ref{p:upper}, the sum charged to $u$ is at most $a_{|u|}p([u])$. This gives the upper bound without any knowledge of the witnessing measure during play.
+
+Allocation games also occur in the separation of monotone complexity from a priori complexity \cite{gacs}. Here both budgets are divisible. The difficulty comes from the freedom of a measure to meet an earlier request by a different prefix after a later request arrives.
+
+
+\section{A single closed class for divergent weights}\label{s:lower}
+
+We now choose an oracle class without knowing the real $X$, the proposed error function, or the constant in the proposed bound. A code $Y$ for a probability $\mu_Y$ gives binary names of all the numbers $\mu_Y([u])$, in a fixed computable interleaving. For example one can use sums $\sum_{i\ge1}b_i2^{-i}$, including the all-ones name for $1$. The mass at the root must be one and every mass must equal the sum of its two child masses. These are effectively closed conditions. Each request adds a finite disjunction of weak inequalities, again effectively closed. The set of codes therefore remains effectively closed after imposing any c.e.\ list of requests.
+
+\begin{theorem}\label{t:lower}
+There is a nonempty effectively closed class $\PP_0$ of probability codes with the following property. For every uniformly lower semicomputable sequence of nonnegative finite weights $(w_n)$ with divergent sum, every weakly $2$-generic $X$ and every integer $j\ge1$, some prefix $v$ of $X$ satisfies
+\begin{equation}\label{eq:strong}
+        \forall Y\in\PP_0\ \exists n,\quad
+        1\le n\le |v|,\qquad 2^j M(X_n)\le w_n\mu_Y([X_n]).
+\end{equation}
+The witnessing lengths may all be required to exceed any given bound.
+\end{theorem}
+
+\begin{proof}
+Enumerate programs for approximating sequences of weights from below. More precisely, program $i$ enumerates pairs $(n,r)$ with positive rational $r$, and the current value at $n$ is the largest $r$ seen there, or zero. No totality test is imposed.
+
+Index all triples $(i,j,u)$, with $u$ a finite word and $j\ge1$, by distinct integers $l\ge0$ and reserve budget $b_l=2^{-l-1}$ for the triple. Independently for each triple, search for a finite set of levels strictly beyond $|u|$ at which the current positive rational weights $a_d$ satisfy
+\[
+                         \sum_d a_d>4\cdot 2^j/b_l .
+\]
+On finding such a set, freeze the weights and begin the strategy of Corollary~\ref{c:finite} at root $u$ with budget $b_l$. Enumerate every request it makes as a condition on the probability codes. To answer a request wait for a pair $(z,t)$ on its list with
+\begin{equation}\label{eq:reply}
+                           2^j M_s(z)>a_{|z|}t ,
+\end{equation}
+where $M_s$ increases computably to $M$. Break ties in the order prescribed by the strategy. Interleave all searches and waiting procedures effectively.
+
+Every finite collection of imposed conditions is consistent. For each of the finitely many triples involved take a measure meeting its requests through the last one in the collection. This is possible even if that request has yet to receive a reply. Sum these measures and add any missing mass at a fixed point. The budgets sum to at most one, and every condition is preserved by increasing masses. Compactness now gives a nonempty effectively closed class $\PP_0$ satisfying all the requests.
+
+Fix an index $i$ for the sequence in the statement, a value of $j$ and a lower cutoff $N$. Every search for this $i,j$ with $|u|\ge N$ finds its levels. A strategy that finished would force
+\[
+                           2^j M(u)>2^j
+\]
+by Corollary~\ref{c:finite} applied to the final allocation $2^jM$. Thus it reaches a request for which \eqref{eq:reply} never occurs. Let $v$ be the longest word of this request. Every entry lies on the branch to $v$ and has length greater than $|u|$. Each $Y\in\PP_0$ meets at least one of these entries, so for the corresponding $z\pref v$ we have
+\[
+                     2^jM(z)\le a_{|z|}t\le w_{|z|}\mu_Y([z]).
+\]
+
+For these fixed $i,j,N$, the cylinders $[v]$ obtained from permanently unanswered requests form a dense open set. It is enumerable relative to the halting set. Upon seeing a request, ask whether its waiting procedure ever replies, counting an answer by an added option as a reply. This is one halting question. Density follows by starting with any $u$ of length at least $N$. Every weakly $2$-generic $X$ belongs to this set. This proves \eqref{eq:strong}.
+\end{proof}
+
+The oracle computes the cylinder masses of its coded measure to arbitrary precision, so $M^Y(z)\ge c_0\mu_Y([z])$ for a fixed $c_0>0$ on $\PP_0$. For clarity about uniformity, the table of an arbitrary oracle can be used as a sequence of proposed lower bounds. Accept each bound if its addition is feasible under root budget one, always keeping the least semimeasure satisfying the bounds accepted so far. For a finite table this is obtained from the leaves up by taking the maximum of the bound at a node and the sum of the two child values. It increases pointwise, and all proposals from a valid probability code are accepted. This gives a uniform lower semicomputable oracle semimeasure on all oracles.
+
+Set $w_n=2^{-g(n)}$. Inequality~\eqref{eq:strong} yields
+\[
+                 \KM(X_n)-\KM^Y(X_n)\ge j+g(n)+\log c_0 .
+\]
+This proves the negative part of Theorem~\ref{t:cost}. If $Z$ has PA degree it computes some $Y\in\PP_0$. The cost of simulating this reduction is constant in $n$, which gives the assertion about PA degrees.
+
+\subsection{Monotone descriptions}
+
+Write $\Km(\sigma)$ for the shortest description of an extension of $\sigma$ under a universal monotone interpreter, measured in bits. Such an interpreter is a c.e.\ relation in which comparable programs give comparable outputs \cite[Definition~1.3]{gacs}. The same divergent weights force unbounded excess loss for $\Km$. Indeed, the probability of output extending $\sigma$ on a fair coin input is a lower semicomputable continuous semimeasure and is at least $2^{-\Km(\sigma)}$. Thus $\Km(\sigma)\ge\KM(\sigma)-O(1)$.
+
+In the other direction, subdivide $[0,1]$ in lexicographic order into nested intervals of lengths $\mu_Y([u])$ for the successive cylinders $[u]$. The endpoints are computable from $Y$. Every interval of positive length $r$ contains in its interior a closed dyadic interval of length at least $r/8$. Enumerate the pair $(s,u)$ whenever the closed dyadic interval for $s$ is certified to lie in the interior of the interval for $u$. For comparable inputs these dyadic intervals are nested, so the outputs are comparable. To handle invalid oracles simply reject proposed pairs inconsistent with any previously enumerated pair. For valid codes none are rejected. Hence
+\[
+                   \Km^Y(u)\le-\log\mu_Y([u])+O(1).
+\]
+Together with \eqref{eq:strong} these two estimates give the claim, without identifying monotone complexity with a priori complexity.
+
+
+\section{A single prediction at each length}\label{s:conditional}
+
+The game for conditional complexity has a different budget. A short program can give a separate answer for each input length. We allow an oracle to select just one word at each length and defeat a list of almost as many programs as there are lengths in a block.
+
+\begin{proof}[Proof of Theorem~\ref{t:conditional}]
+Partition a computable collection of disjoint blocks
+\[
+                       B=[N,2N)\cap\N,\qquad N=2^k,
+\]
+among the finite words $u$, assigning infinitely many blocks to each. Do this in increasing order, with $k$ large enough on each assignment that $2^{N-|u|}\ge N$. In a block assigned to $u$, choose $N$ words $v_1,\ldots,v_N$ of length $2N-1$ extending $u$ with pairwise different prefixes of length $N$. An oracle will be a table $s(n)\in\{0,1\}^n$ coded by concatenation in increasing order of $n$.
+
+For $n\in B$ enumerate
+\[
+                  L_n=\{z\in\{0,1\}^n:C(z\mid n)<k\}.
+\]
+Each list has size at most $N-1$. Initially all lengths in $B$ are available. In round $i$ take the set $S$ of all available lengths. Impose the following clopen condition on the table:
+\begin{equation}\label{eq:pred}
+                     \exists n\in S,\qquad s(n)=v_i\res n .
+\end{equation}
+Wait for an $n\in S$ with $v_i\res n\in L_n$. On seeing one, delete that $n$ from $S$. If $S$ is still nonempty, impose \eqref{eq:pred} again for the smaller $S$ and wait again. If $S$ has become empty, retire just the \emph{last} length deleted in this round, restoring all others for the next round. Resolve simultaneous discoveries by increasing length.
+
+Every completed round can be satisfied at its retired length, since the last deleted element was present in every request of the round. An unfinished round can be satisfied at any length still in $S$. Thus the construction is consistent at every stage. The blocks are disjoint, so interleaving all constructions yields a nonempty effectively closed class of tables, by compactness.
+
+The $N$ rounds cannot all finish. Were they to do so, the last retired length $n$ would have been available in all $N$ rounds. In each of those rounds its deletion from $S$ required the appearance of a distinct word in $L_n$, contradicting $|L_n|\le N-1$. At the final unanswered request for $v_i$, every permitted table therefore hits a prefix at a length $n$ with
+\[
+                       C(v_i\res n\mid n)\ge k>\log n-1 .
+\]
+For any lower cutoff, the cylinders of the words at these unanswered requests in blocks beyond the cutoff form a dense open set enumerable relative to the halting set. This is the same finite waiting test as in Theorem~\ref{t:lower}. Each weakly $2$-generic $X$ lies in all these sets. The procedure reads the appropriate section of the table, a fixed program for either plain or prefix-free complexity. Finally, $K(z\mid n)\ge C(z\mid n)-O(1)$, as required.
+\end{proof}
+
+The changing set $S$ is essential to the counting argument. With only one requirement per round, an answer at one length would give no information about the other lists. By retaining all the earlier requirements and asking again, we obtain an appearance on every available list while spending only one length in a table chosen afterwards.
+
+\subsection{One low example}
+
+The genericity hypothesis in the two negative results conveniently guarantees membership in all the required dense open sets. We can also build one real of low Turing degree satisfying the conclusions. The point is to meet all divergent weights without asking which programs enumerate them.
+
+\begin{corollary}\label{c:low}
+There is a real $X$ with $X'\equiv_T\varnothing'$ for which Theorem~\ref{t:lower} holds simultaneously for all the weight sequences in that theorem, and for which the prediction conclusion of Theorem~\ref{t:conditional} holds as well.
+\end{corollary}
+\begin{proof}
+Construct $X$ by finite extensions using $\varnothing'$. Visit each pair $(i,j)$ from Theorem~\ref{t:lower} infinitely often. With current prefix $u$, ask whether the search for levels for $(i,j,u)$ ever succeeds. This is a halting question. If it fails, move on. If it succeeds, find a permanently unanswered request, using the same halting test as in that proof. The contradiction from the finite game applies whenever the search succeeds, even for an index that fails to describe divergent weights. Extend $u$ to the longest word of the unanswered request. Every divergent sequence receives the required witnesses arbitrarily far out.
+
+Interleave infinitely many visits to the construction of Theorem~\ref{t:conditional}. At each visit use a block assigned to the current prefix, beyond its length, and extend to the word at the permanently unanswered request. Both strategies have already been run for every possible starting word, so the choice of extensions changes neither closed class.
+
+Finally, at stage $e$ ask whether there is a finite extension of the current word on which the $e$th oracle machine halts on input $e$ using only the specified bits. If so, take such an extension. Otherwise all further extensions force divergence. Append one more bit at every stage to ensure growth. The construction and the recorded jump decisions are computable from $\varnothing'$, proving lowness.
+\end{proof}
+
+
+\section{Random oracles and mass stopped at finite strings}\label{s:random}
+
+We return to a computable function $f:\bt\to\R$. Choose uniformly computable positive rational numbers $r(u)$ satisfying
+\[
+                        2^{-f(u)}<r(u)<2^{1-f(u)} .
+\]
+For a real $X$ define
+\[
+       D(X)=\sup_{n\ge0}\frac{M(X_n)}{r(X_n)},\qquad
+       D^Y(X)=\sup_{n\ge0}\frac{M^Y(X_n)}{r(X_n)} .
+\]
+Here it is convenient to include the empty word. Finiteness is unaffected. In particular, $X$ is strongly $f$-random precisely when $D(X)<\infty$.
+
+Suppose a finite observation $v$ gives evidence that a large fraction of oracles cross a threshold somewhere on the path to $v$. The first crossing may occur at different places for different oracles. We assign mass to $v$ itself. For each oracle separately, the mass can be counted at the prefix where that oracle first crosses.
+
+\begin{lemma}\label{l:stopped}
+Let $\lambda$ be a computable probability on $\Ca$, let $t>0$ and $0<\eta<1$ be rational, and put
+\[
+ E_v=\{Y:\ \exists u\pref v,\quad M^Y(u)>t\,r(u)\}.
+\]
+Uniformly in $t,\eta$ there is a lower semicomputable tree semimeasure $q$ of root mass at most $1/(t\eta)$ such that
+\[
+             \lambda(E_v)>\eta
+             \ \Longrightarrow\ 
+             q(u)=r(u)\ \text{for some }u\pref v .
+\]
+\end{lemma}
+\begin{proof}
+The strings $v$ satisfying the strict measure inequality can be enumerated. Indeed $E_v$ is uniformly c.e.\ open, and the measures of finite unions of cylinders are computable. Begin with $q=0$. When such a $v$ appears, add mass
+\[
+                          \delta_v=\min_{u\pref v}(r(u)-q(u))
+\]
+stopped at $v$, processing each word once. All values at a finite stage are rational. This keeps $q(u)\le r(u)$ everywhere and makes at least one prefix full forever.
+
+After any finite number of steps let $F$ be the set of processed words. Fix $Y$ and take the prefix-minimal strings $u$ with $M^Y(u)>t\,r(u)$ among the prefixes of words in $F$. Call their set $B_Y$. The words in $F$ for which $Y\in E_v$ have exactly one of these prefixes. At this stage
+\[
+ \sum_{\substack{v\in F\\Y\in E_v}}\delta_v
+       =\sum_{u\in B_Y}q(u)
+       \le\sum_{u\in B_Y}r(u)
+       \le t^{-1}\sum_{u\in B_Y}M^Y(u)
+       \le t^{-1}.
+\]
+The equality uses the fact that $q(u)$ counts precisely the masses stopped at finite extensions of $u$, including $u$ itself. Integrating this finite sum with respect to $\lambda$ gives
+\[
+                  \eta\sum_{v\in F}\delta_v
+                 \le \sum_{v\in F}\delta_v\lambda(E_v)
+                 \le 1/t .
+\]
+This proves the root bound on passage to the limit.
+\end{proof}
+
+\begin{proposition}\label{p:tail}
+For $j,k\ge1$,
+\[
+ \lambda\{Y:D^Y(X)>2^j\}>2^{-k}
+ \quad\Longrightarrow\quad
+              D(X)\ge c\,2^{j-k-K(j,k)}
+\]
+with a positive constant $c$ depending only on the fixed machines, $r$ and $\lambda$.
+\end{proposition}
+\begin{proof}
+Use the lemma with $t=2^j$ and $\eta=2^{-k}$ and write $q_{jk}$ for its output. The function
+\[
+                  \sum_{j,k\ge1}2^{-K(j,k)}\,2^{j-k}q_{jk}
+\]
+is a lower semicomputable continuous semimeasure of root mass at most one. Hence $M$ dominates it up to a constant factor. The event in the hypothesis is the increasing union of $E_{X_n}$, so some finite prefix already meets the strict measure inequality. Its full prefix gives the asserted bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:ss}]
+Suppose $D(X)<\infty$. Since $K(2k,k)=O(\log(k+1))$, Proposition~\ref{p:tail} yields
+\[
+                     \lambda\{Y:D^Y(X)>2^{2k}\}\le 2^{-k}
+\]
+for all sufficiently large $k$. These open sets are uniformly c.e.\ relative to $X$. Their tail, reindexed from one after a fixed finite shift, is a Martin-Löf test relative to $X$. Every $Y$ with $D^Y(X)=\infty$ belongs to its intersection. This proves the theorem.
+\end{proof}
+
+The mass at $u$ in Lemma~\ref{l:stopped} can be strictly greater than the sum of the masses at its children. For instance, the capacity at $u$ might be one and both child capacities a quarter. A witness through $u$ can still use the full unit. The computation that justifies this use made its observation no later than $u$. Extending that mass to infinite paths would impose restrictions on observations yet to be made. This is precisely where the convexity condition disappears.
+
+
+\section*{Acknowledgment}
+Zirun Nie proposed pursuing open problems in mathematical logic and asked for the results to be checked against their original formulations. Astra, the GPT-6-family assistant in OpenAI Codex, identified Lutz's questions while working on the selection of an oracle for a projection argument. Astra developed the proofs, located the related conjecture of Simpson and Stephan, checked the references, wrote the manuscript and prepared and ran the accompanying finite tests. Those tests concern the allocation rules and the finite counting arguments. The infinite assertions rely on the proofs above.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{gacs}
+P. Gács,
+\href{https://cs-web.bu.edu/faculty/gacs/papers/day.pdf}{Expanded and improved proof of the relation between description complexity and algorithmic probability},
+manuscript, 5 September 2016, Definition~1.3 and Section~2.
+
+\bibitem{hhsy}
+K. Higuchi, W. M. P. Hudelson, S. G. Simpson and K. Yokoyama,
+\href{https://doi.org/10.1016/j.apal.2013.10.006}{Propagation of partial randomness},
+\emph{Annals of Pure and Applied Logic} \textbf{165} (2014), 742--758.
+Numbering follows \href{https://arxiv.org/pdf/1311.0724\#page=10}{arXiv:1311.0724, Section~4}.
+
+\bibitem{lutz}
+P. Lutz,
+\href{https://websites.umich.edu/pglutz/questions.html}{Questions},
+section on Kolmogorov complexity and algorithmic randomness,
+accessed 14 December 2026.
+
+\bibitem{reimann}
+J. Reimann,
+\href{https://arxiv.org/pdf/0804.2656\#page=13}{Effectively closed sets of measures and randomness},
+arXiv:0804.2656 (2008), Theorem~5.
+
+\bibitem{rs}
+J. Reimann and T. A. Slaman,
+\href{https://arxiv.org/pdf/0707.1390\#page=6}{Probability measures and effective randomness},
+arXiv:0707.1390 (2007), Theorem~4.2.
+
+\bibitem{suv}
+A. Shen, V. A. Uspensky and N. Vereshchagin,
+\href{https://doi.org/10.1090/surv/220}{\emph{Kolmogorov Complexity and Algorithmic Randomness}},
+Mathematical Surveys and Monographs \textbf{220}, American Mathematical Society, 2017, Chapters~4--5.
+
+\bibitem{ss}
+S. G. Simpson and F. Stephan,
+\href{https://doi.org/10.1016/j.apal.2015.03.001}{Cone avoidance and randomness preservation},
+\emph{Annals of Pure and Applied Logic} \textbf{166} (2015), 713--728,
+Theorem~5.7 and Remark~5.10.
+In the \href{https://sgslogic.net/t20/papers/carp.pdf\#page=16}{authors' manuscript of 21 April 2015}
+these are Theorem~5.8 and Remark~5.11.
+\end{thebibliography}
+\end{document}
