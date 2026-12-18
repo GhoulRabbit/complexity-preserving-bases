@@ -1,15 +1,11 @@
 \documentclass[12pt,a4paper]{article}
-\usepackage[hmargin=25mm,vmargin=24mm]{geometry}
+\usepackage[hmargin=27mm,top=23mm,bottom=25mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,fontspec,unicode-math}
 \usepackage{microtype}
 \usepackage[hidelinks,unicode]{hyperref}
 \setmainfont{Times New Roman}
 \setmathfont{texgyretermes-math.otf}
-\setlength{\parskip}{6bp}
-\setlength{\parindent}{1.15em}
 \setlength{\emergencystretch}{2em}
-\raggedbottom
-\AtBeginDocument{\fontsize{12bp}{19bp}\selectfont}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -28,14 +24,19 @@
 \newcommand{\eps}{\varepsilon}
 \newcommand{\emp}{\langle\rangle}
 \hypersetup{pdftitle={The cost of preserving initial segment complexity},pdfauthor={Zirun Nie}}
+\setlength{\parskip}{6bp}
+\setlength{\parindent}{1.15em}
+\raggedbottom
+\widowpenalty=6500
+\clubpenalty=6500
+\AtBeginDocument{\fontsize{12bp}{19bp}\selectfont}
 \begin{document}
 \begin{center}
 {\fontsize{19bp}{23bp}\selectfont\bfseries The cost of preserving initial segment complexity\par}
-\vspace{5pt}{\large Zirun Nie\par}
-Qiuzhen College, Tsinghua University\par
-14 December 2026 \quad Version 2.0
+\vspace{6pt}{\large Zirun Nie\par}
+{\small Qiuzhen College, Tsinghua University\par}
+\vspace{3pt}Version 2.0, 14 December 2026
 \end{center}
-
 \noindent\textbf{Abstract.}
 Given a real $X$, how much can we preserve of the complexity of every prefix of $X$ by choosing a path through a prescribed infinite computable tree? For continuous a priori complexity an upper semicomputable loss allowance $g$ works, up to an additive constant, exactly when $\sum_n2^{-g(n)}$ converges. The same criterion holds for prefix-free complexity conditional on the length $n$. For plain complexity with the same auxiliary input the price is higher. An allowance $\log n+c\log\log n$ works exactly for $c>2$, compared with $c>1$ in the other two cases. For plain complexity there is no least allowance, even up to a constant. Two computable allowances can each work while their pointwise minimum fails. The proofs use prices for competing descriptions and elimination tournaments between program lengths. The failures we establish occur on every weakly $2$-generic real against every oracle of PA degree. These results answer two questions of Patrick Lutz. We also prove the propagation conjecture of Simpson and Stephan for strong $f$-randomness by letting mass stop at finite observations.
 
